@@ -17,47 +17,32 @@ class LiquidacionMensual
     {
         $query = "SELECT
                     lm.*,
-                    pp.id_paciente,
-                    pp.id_profesional,
-                    pp.id_empresa,
-                    pp.id_frecuencia,
-                    pp.sesiones_personalizadas,
-                    pp.horas_semana,
-                    pp.estado as prestacion_estado,
-                    pac.nombre_completo as paciente_nombre,
-                    prof.nombre as profesional_nombre,
-                    prof.especialidad,
-                    tp.nombre as prestacion_nombre,
-                    tp.modo_frecuencia,
-                    e.nombre as empresa_nombre
+                    lm.tipo_prestacion_nombre as prestacion_nombre,
+                    prof.especialidad
                   FROM {$this->table} lm
-                  INNER JOIN prestaciones_pacientes pp ON lm.id_prestacion_paciente = pp.id
-                  INNER JOIN pacientes pac ON pp.id_paciente = pac.id
-                  INNER JOIN profesionales prof ON pp.id_profesional = prof.id
-                  INNER JOIN tipos_prestacion tp ON pp.id_tipo_prestacion = tp.id
-                  LEFT JOIN empresas e ON pp.id_empresa = e.id
+                  LEFT JOIN profesionales prof ON lm.id_profesional = prof.id
                   WHERE lm.periodo = ?";
 
         $params = [$periodo];
 
         if (!empty($filters['profesional'])) {
-            $query .= " AND pp.id_profesional = ?";
+            $query .= " AND lm.id_profesional = ?";
             $params[] = $filters['profesional'];
         }
 
         if (!empty($filters['empresa'])) {
-            $query .= " AND pp.id_empresa = ?";
+            $query .= " AND lm.id_empresa = ?";
             $params[] = $filters['empresa'];
         }
 
         if (!empty($filters['search'])) {
-            $query .= " AND (pac.nombre_completo LIKE ? OR prof.nombre LIKE ?)";
+            $query .= " AND (lm.paciente_nombre LIKE ? OR lm.profesional_nombre LIKE ?)";
             $searchTerm = '%' . $filters['search'] . '%';
             $params[] = $searchTerm;
             $params[] = $searchTerm;
         }
 
-        $query .= " ORDER BY prof.nombre, pac.nombre_completo";
+        $query .= " ORDER BY lm.profesional_nombre, lm.paciente_nombre";
 
         $stmt = $this->db->prepare($query);
         $stmt->execute($params);
@@ -71,8 +56,8 @@ class LiquidacionMensual
     public function getResumenByPeriodo($periodo, $filters = [])
     {
         $query = "SELECT
-                    prof.id as profesional_id,
-                    prof.nombre as profesional_nombre,
+                    lm.id_profesional as profesional_id,
+                    lm.profesional_nombre,
                     prof.especialidad,
                     COUNT(lm.id) as total_prestaciones,
                     SUM(lm.sesiones_esperadas) as total_sesiones_esperadas,
@@ -80,24 +65,23 @@ class LiquidacionMensual
                     SUM(lm.total_profesional) as total_profesional,
                     SUM(lm.total_empresa) as total_empresa
                   FROM {$this->table} lm
-                  INNER JOIN prestaciones_pacientes pp ON lm.id_prestacion_paciente = pp.id
-                  INNER JOIN profesionales prof ON pp.id_profesional = prof.id
+                  LEFT JOIN profesionales prof ON lm.id_profesional = prof.id
                   WHERE lm.periodo = ?";
 
         $params = [$periodo];
 
         if (!empty($filters['profesional'])) {
-            $query .= " AND pp.id_profesional = ?";
+            $query .= " AND lm.id_profesional = ?";
             $params[] = $filters['profesional'];
         }
 
         if (!empty($filters['search'])) {
-            $query .= " AND prof.nombre LIKE ?";
+            $query .= " AND lm.profesional_nombre LIKE ?";
             $params[] = '%' . $filters['search'] . '%';
         }
 
-        $query .= " GROUP BY prof.id, prof.nombre, prof.especialidad
-                     ORDER BY prof.nombre";
+        $query .= " GROUP BY lm.id_profesional, lm.profesional_nombre, prof.especialidad
+                     ORDER BY lm.profesional_nombre";
 
         $stmt = $this->db->prepare($query);
         $stmt->execute($params);
@@ -112,17 +96,10 @@ class LiquidacionMensual
     {
         $query = "SELECT
                     lm.*,
-                    pac.nombre_completo as paciente_nombre,
-                    tp.nombre as prestacion_nombre,
-                    tp.modo_frecuencia,
-                    e.nombre as empresa_nombre
+                    lm.tipo_prestacion_nombre as prestacion_nombre
                   FROM {$this->table} lm
-                  INNER JOIN prestaciones_pacientes pp ON lm.id_prestacion_paciente = pp.id
-                  INNER JOIN pacientes pac ON pp.id_paciente = pac.id
-                  INNER JOIN tipos_prestacion tp ON pp.id_tipo_prestacion = tp.id
-                  LEFT JOIN empresas e ON pp.id_empresa = e.id
-                  WHERE pp.id_profesional = ? AND lm.periodo = ?
-                  ORDER BY pac.nombre_completo";
+                  WHERE lm.id_profesional = ? AND lm.periodo = ?
+                  ORDER BY lm.paciente_nombre";
 
         $stmt = $this->db->prepare($query);
         $stmt->execute([$profesionalId, $periodo]);
@@ -148,10 +125,20 @@ class LiquidacionMensual
     public function save($data)
     {
         $query = "INSERT INTO {$this->table}
-                  (id_prestacion_paciente, periodo, sesiones_esperadas, sesiones_realizadas,
+                  (id_prestacion_paciente, periodo,
+                   id_paciente, id_profesional, id_empresa,
+                   paciente_nombre, profesional_nombre, empresa_nombre, tipo_prestacion_nombre,
+                   sesiones_esperadas, sesiones_realizadas,
                    valor_profesional, valor_empresa, total_profesional, total_empresa, observaciones)
-                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                   ON DUPLICATE KEY UPDATE
+                    id_paciente = VALUES(id_paciente),
+                    id_profesional = VALUES(id_profesional),
+                    id_empresa = VALUES(id_empresa),
+                    paciente_nombre = VALUES(paciente_nombre),
+                    profesional_nombre = VALUES(profesional_nombre),
+                    empresa_nombre = VALUES(empresa_nombre),
+                    tipo_prestacion_nombre = VALUES(tipo_prestacion_nombre),
                     sesiones_esperadas = VALUES(sesiones_esperadas),
                     sesiones_realizadas = VALUES(sesiones_realizadas),
                     valor_profesional = VALUES(valor_profesional),
@@ -168,6 +155,13 @@ class LiquidacionMensual
         return $stmt->execute([
             $data['id_prestacion_paciente'],
             $data['periodo'],
+            $data['id_paciente'] ?? null,
+            $data['id_profesional'] ?? null,
+            $data['id_empresa'] ?? null,
+            $data['paciente_nombre'] ?? null,
+            $data['profesional_nombre'] ?? null,
+            $data['empresa_nombre'] ?? null,
+            $data['tipo_prestacion_nombre'] ?? null,
             $data['sesiones_esperadas'],
             $data['sesiones_realizadas'],
             $data['valor_profesional'],
@@ -203,14 +197,13 @@ class LiquidacionMensual
     public function getTotalesByPeriodo($periodo)
     {
         $query = "SELECT
-                    COUNT(DISTINCT pp.id_profesional) as total_profesionales,
+                    COUNT(DISTINCT lm.id_profesional) as total_profesionales,
                     COUNT(lm.id) as total_prestaciones,
                     SUM(lm.sesiones_esperadas) as total_sesiones_esperadas,
                     SUM(lm.sesiones_realizadas) as total_sesiones_realizadas,
                     SUM(lm.total_profesional) as total_profesional,
                     SUM(lm.total_empresa) as total_empresa
                   FROM {$this->table} lm
-                  INNER JOIN prestaciones_pacientes pp ON lm.id_prestacion_paciente = pp.id
                   WHERE lm.periodo = ?";
 
         $stmt = $this->db->prepare($query);

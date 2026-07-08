@@ -815,12 +815,20 @@ class ProfessionalsController
         }
 
         $db = Database::getInstance()->getConnection();
-        $stmtPrest = $db->prepare("SELECT pp.id, pp.valor_profesional, pp.valor_empresa,
+        $stmtPrest = $db->prepare("SELECT pp.id, pp.id_paciente, pp.id_profesional, pp.id_empresa,
+                                          pp.valor_profesional, pp.valor_empresa,
                                           pp.horas_semana, pp.horas_por_dia, pp.horas_mes, pp.horas_mes_override,
                                           pp.id_frecuencia, pp.sesiones_personalizadas,
-                                          tp.modo_frecuencia
+                                          tp.modo_frecuencia,
+                                          pac.nombre_completo AS paciente_nombre,
+                                          prof.nombre AS profesional_nombre,
+                                          e.nombre AS empresa_nombre,
+                                          tp.nombre AS tipo_prestacion_nombre
                                    FROM prestaciones_pacientes pp
                                    INNER JOIN tipos_prestacion tp ON pp.id_tipo_prestacion = tp.id
+                                   INNER JOIN pacientes pac ON pp.id_paciente = pac.id
+                                   LEFT JOIN profesionales prof ON pp.id_profesional = prof.id
+                                   LEFT JOIN empresas e ON pp.id_empresa = e.id
                                    WHERE pp.id = ?");
 
         $items = [];
@@ -839,6 +847,13 @@ class ProfessionalsController
             $items[] = [
                 'id_prestacion_paciente' => intval($idPrestacion),
                 'periodo' => $periodo,
+                'id_paciente' => $prest['id_paciente'],
+                'id_profesional' => $prest['id_profesional'],
+                'id_empresa' => $prest['id_empresa'],
+                'paciente_nombre' => $prest['paciente_nombre'],
+                'profesional_nombre' => $prest['profesional_nombre'],
+                'empresa_nombre' => $prest['empresa_nombre'],
+                'tipo_prestacion_nombre' => $prest['tipo_prestacion_nombre'],
                 'sesiones_esperadas' => $this->calcularSesionesEsperadas($prest),
                 'sesiones_realizadas' => floatval($data['sesiones_realizadas']),
                 'valor_profesional' => floatval($prest['valor_profesional']),
