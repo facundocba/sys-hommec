@@ -161,6 +161,37 @@ class Professional
     }
 
     /**
+     * Contar prestaciones asociadas al profesional.
+     * Se usa para bloquear el borrado permanente cuando existe historial
+     * (las liquidaciones mensuales cuelgan de prestaciones_pacientes).
+     */
+    public function countPrestaciones($id)
+    {
+        $query = "SELECT COUNT(*) FROM prestaciones_pacientes WHERE id_profesional = ?";
+        $stmt = $this->db->prepare($query);
+        $stmt->execute([$id]);
+
+        return (int) $stmt->fetchColumn();
+    }
+
+    /**
+     * Eliminar profesional permanentemente (hard delete).
+     * El controlador debe verificar antes que no tenga prestaciones asociadas.
+     */
+    public function permanentDelete($id)
+    {
+        try {
+            $query = "DELETE FROM {$this->table} WHERE id = ?";
+            $stmt = $this->db->prepare($query);
+
+            return $stmt->execute([$id]);
+        } catch (PDOException $e) {
+            error_log("Error al eliminar profesional permanentemente: " . $e->getMessage());
+            return false;
+        }
+    }
+
+    /**
      * Verificar si el email ya existe
      */
     public function emailExists($email, $excludeId = null)

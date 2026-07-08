@@ -771,6 +771,38 @@ class ProfessionalsController
     }
 
     /**
+     * Eliminar profesional permanentemente (hard delete).
+     * Disponible para administrador y coordinador. Se bloquea si el profesional
+     * tiene prestaciones/liquidaciones asociadas para preservar el histórico.
+     */
+    public function permanentDelete($id)
+    {
+        // Admin y coordinador pueden eliminar permanentemente
+        if (!isAdmin() && !isCoordinator()) {
+            setFlash('error', 'No tiene permisos para realizar esta acción.');
+            redirect(baseUrl('professionals'));
+            return;
+        }
+
+        $this->validateCSRFToken();
+
+        // Bloquear si tiene prestaciones/liquidaciones asociadas
+        if ($this->professionalModel->countPrestaciones($id) > 0) {
+            setFlash('error', 'No se puede eliminar: el profesional tiene prestaciones o liquidaciones asociadas. Desactívelo en su lugar.');
+            redirect(baseUrl('professionals'));
+            return;
+        }
+
+        if ($this->professionalModel->permanentDelete($id)) {
+            setFlash('success', 'Profesional eliminado permanentemente.');
+        } else {
+            setFlash('error', 'Error al eliminar el profesional.');
+        }
+
+        redirect(baseUrl('professionals'));
+    }
+
+    /**
      * Formulario para cargar sesiones realizadas de un mes
      */
     public function cargar()

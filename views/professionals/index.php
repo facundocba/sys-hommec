@@ -878,6 +878,25 @@ include __DIR__ . '/../layouts/header.php';
                                         </button>
                                     </form>
                                 <?php endif; ?>
+
+                                <?php if (isAdmin() || isCoordinator()): ?>
+                                    <form method="POST"
+                                          action="<?= baseUrl('professionals/permanent-delete/' . $professional['id']) ?>"
+                                          style="display: inline;"
+                                          onsubmit="return confirmDelete('¿ELIMINAR PERMANENTEMENTE este profesional? Esta acción es irreversible y solo es posible si no tiene prestaciones ni liquidaciones asociadas.')">
+                                        <input type="hidden" name="csrf_token" value="<?= generateCSRFToken() ?>">
+                                        <button type="submit"
+                                                class="btn btn-danger btn-sm btn-icon btn-delete"
+                                                title="Eliminar permanentemente">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                                <polyline points="3 6 5 6 21 6"/>
+                                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                                                <line x1="9.5" y1="10.5" x2="14.5" y2="16.5"/>
+                                                <line x1="14.5" y1="10.5" x2="9.5" y2="16.5"/>
+                                            </svg>
+                                        </button>
+                                    </form>
+                                <?php endif; ?>
                             </div>
                         </td>
                     </tr>
