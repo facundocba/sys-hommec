@@ -325,8 +325,16 @@ $periodoDisplay = formatPeriodoLabel($periodo, $meses);
                 <select name="periodo" class="form-control form-select">
                     <?php
                     $opciones = [];
+                    $currentYear = (int)date('Y');
+                    $currentMonth = (int)date('m');
                     for ($i = 0; $i < 12; $i++) {
-                        $m = date('Y-m', strtotime("-$i months"));
+                        $month = $currentMonth - $i;
+                        $year = $currentYear;
+                        while ($month < 1) {
+                            $month += 12;
+                            $year--;
+                        }
+                        $m = sprintf('%d-%02d', $year, $month);
                         $opciones[$m] = formatPeriodoLabel($m, $meses);
                     }
                     foreach ($periodosDisponibles as $p) {

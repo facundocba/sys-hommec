@@ -187,6 +187,7 @@ class LiquidacionMensual
             return true;
         } catch (\Exception $e) {
             $this->db->rollBack();
+            error_log("LiquidacionMensual::saveBatch error: " . $e->getMessage());
             return false;
         }
     }

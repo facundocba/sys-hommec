@@ -232,9 +232,18 @@ foreach ($prestaciones as $prest) {
         </div>
         <div class="periodo-selector">
             <select onchange="window.location.href='<?= baseUrl('professionals/cargar') ?>?periodo=' + this.value + '<?= !empty($filtroProf) ? '&profesional=' . htmlspecialchars($filtroProf) : '' ?>'">
-                <?php for ($i = 0; $i < 12; $i++):
-                    $m = date('Y-m', strtotime("-$i months"));
-                    $label = ($meses[date('m', strtotime("-$i months"))] ?? '') . ' ' . date('Y', strtotime("-$i months"));
+                <?php
+                $currentYear = (int)date('Y');
+                $currentMonth = (int)date('m');
+                for ($i = 0; $i < 12; $i++):
+                    $month = $currentMonth - $i;
+                    $year = $currentYear;
+                    while ($month < 1) {
+                        $month += 12;
+                        $year--;
+                    }
+                    $m = sprintf('%d-%02d', $year, $month);
+                    $label = ($meses[str_pad($month, 2, '0', STR_PAD_LEFT)] ?? '') . ' ' . $year;
                 ?>
                     <option value="<?= $m ?>" <?= $m === $periodo ? 'selected' : '' ?>><?= $label ?></option>
                 <?php endfor; ?>
