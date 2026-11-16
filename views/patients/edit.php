@@ -541,6 +541,48 @@ unset($_SESSION['form_data'], $_SESSION['form_errors']);
                     </div>
                 </div>
 
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label for="dni" class="form-label">DNI</label>
+                        <input
+                            type="text"
+                            id="dni"
+                            name="dni"
+                            class="form-control"
+                            placeholder="Ej: 12345678"
+                            value="<?= htmlspecialchars($formData['dni'] ?? $patient['dni'] ?? '') ?>"
+                        >
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label for="numero_afiliado" class="form-label">N° de Afiliado</label>
+                        <input
+                            type="text"
+                            id="numero_afiliado"
+                            name="numero_afiliado"
+                            class="form-control"
+                            placeholder="Número de afiliado"
+                            value="<?= htmlspecialchars($formData['numero_afiliado'] ?? $patient['numero_afiliado'] ?? '') ?>"
+                        >
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label for="telefono" class="form-label">Teléfono</label>
+                        <input
+                            type="text"
+                            id="telefono"
+                            name="telefono"
+                            class="form-control"
+                            placeholder="Ej: 11 1234-5678"
+                            value="<?= htmlspecialchars($formData['telefono'] ?? $patient['telefono'] ?? '') ?>"
+                        >
+                    </div>
+                </div>
+
                 <div class="col-md-6">
                     <div class="form-group">
                         <label for="localidad" class="form-label">Localidad</label>
@@ -827,6 +869,8 @@ const services = <?= json_encode($services) ?>;
 const companies = <?= json_encode($companies) ?>;
 const frecuencias = <?= json_encode($frecuencias) ?>;
 const prestacionesExistentes = <?= json_encode($prestaciones ?? []) ?>;
+const fechaIngresoPaciente = <?= json_encode($patient['fecha_ingreso']) ?>;
+const fechaFinPaciente = <?= json_encode($patient['fecha_finalizacion']) ?>;
 
 // Cargar prestaciones al cargar la página
 document.addEventListener('DOMContentLoaded', function() {
@@ -1003,6 +1047,24 @@ function addPrestacionRow(prestacionData = null) {
                            value="${prestacionData && prestacionData.valor_empresa ? prestacionData.valor_empresa : ''}"
                            ${!<?= hasRole('administrador') ? 'true' : 'false' ?> ? 'readonly' : ''}>
                     <small class="form-text">Monto que cobra la empresa (autocompletado)</small>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label class="form-label">Fecha de inicio</label>
+                    <input type="date" name="prestaciones[${prestacionCounter}][fecha_inicio]" class="form-control"
+                           value="${prestacionData && prestacionData.fecha_inicio && prestacionData.fecha_inicio !== fechaIngresoPaciente ? prestacionData.fecha_inicio : ''}">
+                    <small class="form-text">Vacío: usa la fecha de ingreso del paciente</small>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label class="form-label">Fecha de corte</label>
+                    <input type="date" name="prestaciones[${prestacionCounter}][fecha_fin]" class="form-control"
+                           value="${prestacionData && prestacionData.fecha_fin && prestacionData.fecha_fin !== fechaFinPaciente ? prestacionData.fecha_fin : ''}">
+                    <small class="form-text">Vacío: usa la fecha de finalización del paciente</small>
                 </div>
             </div>
         </div>

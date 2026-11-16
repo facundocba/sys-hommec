@@ -596,6 +596,16 @@
                             DNI: <?php echo htmlspecialchars($patient['dni']); ?>
                         </span>
                     <?php endif; ?>
+                    <?php if (!empty($patient['numero_afiliado'])): ?>
+                        <span style="font-size: 0.8rem; color: rgba(255, 255, 255, 0.95); font-weight: 600;">
+                            Afiliado: <?php echo htmlspecialchars($patient['numero_afiliado']); ?>
+                        </span>
+                    <?php endif; ?>
+                    <?php if (!empty($patient['telefono'])): ?>
+                        <span style="font-size: 0.8rem; color: rgba(255, 255, 255, 0.95); font-weight: 600;">
+                            Tel: <?php echo htmlspecialchars($patient['telefono']); ?>
+                        </span>
+                    <?php endif; ?>
                 </div>
                 <h1 style="margin: 0; font-size: 2.25rem; font-weight: 800; color: white; letter-spacing: -0.03em; line-height: 1.2; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);">
                     <?php echo htmlspecialchars($patient['nombre_completo']); ?>

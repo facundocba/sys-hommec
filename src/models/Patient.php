@@ -90,6 +90,8 @@ class Patient
         if (!empty($filters['estado'])) {
             $query .= " AND p.estado = ?";
             $params[] = $filters['estado'];
+        } elseif (empty($filters['search'])) {
+            $query .= " AND p.estado <> 'finalizado'";
         }
 
         // Filtro por paciente recurrente
@@ -98,14 +100,7 @@ class Patient
             $params[] = (int)$filters['recurrente'];
         }
 
-        // Ordenamiento por fecha de finalización (próximos a vencer primero)
-        $query .= " ORDER BY
-                    CASE
-                        WHEN p.paciente_recurrente = 1 THEN 0
-                        ELSE 1
-                    END,
-                    p.fecha_finalizacion ASC,
-                    p.fecha_ingreso DESC";
+        $query .= " ORDER BY p.nombre_completo ASC";
 
         // Paginación
         if ($limit !== null) {
@@ -162,6 +157,8 @@ class Patient
         if (!empty($filters['estado'])) {
             $query .= " AND p.estado = ?";
             $params[] = $filters['estado'];
+        } elseif (empty($filters['search'])) {
+            $query .= " AND p.estado <> 'finalizado'";
         }
 
         if (isset($filters['recurrente']) && $filters['recurrente'] !== '') {
@@ -222,16 +219,18 @@ class Patient
     public function create($data)
     {
         $query = "INSERT INTO {$this->table}
-                  (nombre_completo, dni, id_provincia, localidad, id_obra_social, frecuencia_servicio,
+                  (nombre_completo, dni, numero_afiliado, telefono, id_provincia, localidad, id_obra_social, frecuencia_servicio,
                    id_profesional, id_empresa, id_prestacion, fecha_ingreso, fecha_finalizacion,
                    paciente_recurrente, observaciones, valor_profesional, valor_empresa, estado)
-                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
         $stmt = $this->db->prepare($query);
 
         if ($stmt->execute([
             $data['nombre_completo'],
             $data['dni'],
+            $data['numero_afiliado'],
+            $data['telefono'],
             $data['id_provincia'] ?? null,
             $data['localidad'],
             $data['id_obra_social'],
@@ -259,7 +258,7 @@ class Patient
     public function update($id, $data)
     {
         $query = "UPDATE {$this->table}
-                  SET nombre_completo = ?, dni = ?, id_provincia = ?, localidad = ?, id_obra_social = ?,
+                  SET nombre_completo = ?, dni = ?, numero_afiliado = ?, telefono = ?, id_provincia = ?, localidad = ?, id_obra_social = ?,
                       frecuencia_servicio = ?, id_profesional = ?, id_empresa = ?,
                       id_prestacion = ?, fecha_ingreso = ?, fecha_finalizacion = ?,
                       paciente_recurrente = ?, observaciones = ?, valor_profesional = ?,
@@ -271,6 +270,8 @@ class Patient
         return $stmt->execute([
             $data['nombre_completo'],
             $data['dni'],
+            $data['numero_afiliado'],
+            $data['telefono'],
             $data['id_provincia'] ?? null,
             $data['localidad'],
             $data['id_obra_social'],
@@ -294,7 +295,7 @@ class Patient
      */
     public function finalize($id)
     {
-        $query = "UPDATE {$this->table} SET estado = 'finalizado' WHERE id = ?";
+        $query = "UPDATE {$this->table} SET estado = 'finalizado', fecha_finalizacion = COALESCE(fecha_finalizacion, CURDATE()) WHERE id = ?";
         $stmt = $this->db->prepare($query);
 
         return $stmt->execute([$id]);

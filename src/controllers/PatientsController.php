@@ -59,7 +59,7 @@ class PatientsController
         ];
 
         // Configuración de paginación
-        $itemsPerPage = 6;
+        $itemsPerPage = 25;
         $currentPage = isset($_GET['page']) ? max(1, intval($_GET['page'])) : 1;
         $offset = ($currentPage - 1) * $itemsPerPage;
 
@@ -182,6 +182,8 @@ class PatientsController
         $data = [
             'nombre_completo' => trim($_POST['nombre_completo']),
             'dni' => trim($_POST['dni'] ?? ''),
+            'numero_afiliado' => trim($_POST['numero_afiliado'] ?? ''),
+            'telefono' => trim($_POST['telefono'] ?? ''),
             'id_provincia' => !empty($_POST['id_provincia']) ? $_POST['id_provincia'] : null,
             'localidad' => trim($_POST['localidad'] ?? ''),
             'id_obra_social' => !empty($_POST['id_obra_social']) ? $_POST['id_obra_social'] : null,
@@ -230,8 +232,8 @@ class PatientsController
                     'id_tipo_prestacion' => $prestacion['id_tipo_prestacion'],
                     'id_profesional' => $prestacion['id_profesional'],
                     'id_empresa' => !empty($prestacion['id_empresa']) ? $prestacion['id_empresa'] : null,
-                    'fecha_inicio' => $data['fecha_ingreso'],
-                    'fecha_fin' => $data['fecha_finalizacion'],
+                    'fecha_inicio' => !empty($prestacion['fecha_inicio']) ? $prestacion['fecha_inicio'] : $data['fecha_ingreso'],
+                    'fecha_fin' => !empty($prestacion['fecha_fin']) ? $prestacion['fecha_fin'] : $data['fecha_finalizacion'],
                     'es_recurrente' => $data['paciente_recurrente'],
                     'id_frecuencia' => !empty($prestacion['id_frecuencia']) ? $prestacion['id_frecuencia'] : null,
                     'sesiones_personalizadas' => !empty($prestacion['sesiones_personalizadas']) ? $prestacion['sesiones_personalizadas'] : null,
@@ -356,11 +358,16 @@ class PatientsController
         if (empty($_POST['paciente_recurrente']) && !empty($_POST['fecha_finalizacion'])) {
             $fechaFinalizacion = $_POST['fecha_finalizacion'];
         }
+        if (($_POST['estado'] ?? '') === 'finalizado' && !$fechaFinalizacion) {
+            $fechaFinalizacion = $patient['fecha_finalizacion'] ?: date('Y-m-d');
+        }
 
         // Preparar datos del paciente
         $data = [
             'nombre_completo' => trim($_POST['nombre_completo']),
             'dni' => trim($_POST['dni'] ?? ''),
+            'numero_afiliado' => trim($_POST['numero_afiliado'] ?? ''),
+            'telefono' => trim($_POST['telefono'] ?? ''),
             'id_provincia' => !empty($_POST['id_provincia']) ? $_POST['id_provincia'] : null,
             'localidad' => trim($_POST['localidad'] ?? ''),
             'id_obra_social' => !empty($_POST['id_obra_social']) ? $_POST['id_obra_social'] : null,
@@ -434,8 +441,8 @@ class PatientsController
                 'id_tipo_prestacion' => $prestacion['id_tipo_prestacion'],
                 'id_profesional' => $prestacion['id_profesional'],
                 'id_empresa' => !empty($prestacion['id_empresa']) ? $prestacion['id_empresa'] : null,
-                'fecha_inicio' => $data['fecha_ingreso'],
-                'fecha_fin' => $data['fecha_finalizacion'],
+                'fecha_inicio' => !empty($prestacion['fecha_inicio']) ? $prestacion['fecha_inicio'] : $data['fecha_ingreso'],
+                'fecha_fin' => !empty($prestacion['fecha_fin']) ? $prestacion['fecha_fin'] : $data['fecha_finalizacion'],
                 'es_recurrente' => $data['paciente_recurrente'],
                 'id_frecuencia' => !empty($prestacion['id_frecuencia']) ? $prestacion['id_frecuencia'] : null,
                 'sesiones_personalizadas' => !empty($prestacion['sesiones_personalizadas']) ? $prestacion['sesiones_personalizadas'] : null,

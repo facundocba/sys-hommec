@@ -303,17 +303,17 @@
     }
 
     .patients-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
-        gap: 1.5rem;
-        padding: 2rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        padding: 1rem;
     }
 
     .patient-card {
         background:
             linear-gradient(135deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0.95) 100%);
         border: 2px solid rgba(136, 219, 242, 0.25);
-        border-radius: 18px;
+        border-radius: 12px;
         padding: 0;
         box-shadow:
             0 4px 20px rgba(56, 73, 89, 0.08),
@@ -321,6 +321,8 @@
         transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         overflow: hidden;
         position: relative;
+        display: flex;
+        align-items: stretch;
     }
 
     .patient-card::before {
@@ -336,7 +338,6 @@
     }
 
     .patient-card:hover {
-        transform: translateY(-4px);
         box-shadow:
             0 8px 32px rgba(56, 73, 89, 0.15),
             inset 0 1px 0 rgba(255, 255, 255, 1);
@@ -348,16 +349,17 @@
     }
 
     .patient-card-header {
-        padding: 1.5rem;
+        flex: 0 0 280px;
+        padding: 0.75rem 1rem;
         background: linear-gradient(135deg, rgba(136, 219, 242, 0.08) 0%, rgba(189, 221, 252, 0.05) 100%);
-        border-bottom: 1px solid rgba(136, 219, 242, 0.15);
+        border-right: 1px solid rgba(136, 219, 242, 0.15);
     }
 
     .patient-card-name {
-        font-size: 1.25rem;
+        font-size: 1rem;
         font-weight: 700;
         color: var(--stormy-dark);
-        margin: 0 0 0.5rem 0;
+        margin: 0 0 0.25rem 0;
         display: flex;
         align-items: center;
         gap: 0.75rem;
@@ -366,17 +368,27 @@
     .patient-card-meta {
         display: flex;
         align-items: center;
-        gap: 1rem;
+        gap: 0.5rem;
         flex-wrap: wrap;
     }
 
     .patient-card-body {
-        padding: 1.5rem;
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        padding: 0.75rem 1rem;
     }
 
     .patient-info-grid {
         display: grid;
-        gap: 1rem;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.75rem;
+        width: 100%;
+    }
+
+    .patient-info-label {
+        display: none;
     }
 
     .patient-info-item {
@@ -388,7 +400,7 @@
     .patient-info-icon {
         width: 36px;
         height: 36px;
-        display: flex;
+        display: none;
         align-items: center;
         justify-content: center;
         border-radius: 10px;
@@ -404,6 +416,7 @@
 
     .patient-info-content {
         flex: 1;
+        min-width: 0;
     }
 
     .patient-info-label {
@@ -415,8 +428,15 @@
         margin-bottom: 0.25rem;
     }
 
+    .patient-info-value,
+    .patient-actions .btn {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
     .patient-info-value {
-        font-size: 0.9375rem;
+        font-size: 0.8125rem;
         font-weight: 600;
         color: var(--stormy-dark);
     }
@@ -429,9 +449,10 @@
     }
 
     .patient-card-footer {
-        padding: 1rem 1.5rem;
+        flex: 0 0 370px;
+        padding: 0.75rem 1rem;
         background: linear-gradient(135deg, rgba(189, 221, 252, 0.05) 0%, rgba(136, 219, 242, 0.03) 100%);
-        border-top: 1px solid rgba(136, 219, 242, 0.15);
+        border-left: 1px solid rgba(136, 219, 242, 0.15);
         display: flex;
         justify-content: space-between;
         align-items: center;
@@ -594,8 +615,15 @@
     }
 
     @media (max-width: 768px) {
-        .patients-grid {
-            grid-template-columns: 1fr;
+        .patient-card {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .patient-card-header,
+        .patient-card-footer {
+            flex-basis: auto;
+            border: none;
         }
 
         .pagination-wrapper {
@@ -696,7 +724,7 @@
                 <div class="form-group" style="margin: 0;">
                     <label class="form-label" style="margin-bottom: 0.5rem; font-weight: 600; color: var(--stormy-dark); font-size: 0.875rem;">Estado</label>
                     <select name="estado" class="form-control form-select">
-                        <option value="">Todos</option>
+                        <option value="">Activos y suspendidos</option>
                         <option value="activo" <?= $filters['estado'] === 'activo' ? 'selected' : '' ?>>Activo</option>
                         <option value="finalizado" <?= $filters['estado'] === 'finalizado' ? 'selected' : '' ?>>Finalizado</option>
                         <option value="suspendido" <?= $filters['estado'] === 'suspendido' ? 'selected' : '' ?>>Suspendido</option>
