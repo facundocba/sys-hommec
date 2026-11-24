@@ -237,6 +237,20 @@ class LiquidacionMensual
         return $stmt->execute([$id]);
     }
 
+    public function updateValor($idPrestacionPaciente, $periodo, $campo, $valor)
+    {
+        $totales = ['valor_profesional' => 'total_profesional', 'valor_empresa' => 'total_empresa'];
+        if (!isset($totales[$campo])) {
+            return false;
+        }
+
+        $query = "UPDATE {$this->table} SET {$campo} = ?, {$totales[$campo]} = sesiones_realizadas * ?
+                  WHERE id_prestacion_paciente = ? AND periodo = ?";
+        $stmt = $this->db->prepare($query);
+
+        return $stmt->execute([$valor, $valor, intval($idPrestacionPaciente), $periodo]);
+    }
+
     /**
      * Obtener liquidación por prestación y período
      */

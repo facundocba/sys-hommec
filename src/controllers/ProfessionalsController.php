@@ -818,6 +818,8 @@ class ProfessionalsController
             if ($liq) {
                 $prest['sesiones_realizadas_guardadas'] = $liq['sesiones_realizadas'];
                 $prest['observaciones_guardadas'] = $liq['observaciones'];
+                $prest['valor_profesional'] = $liq['valor_profesional'];
+                $prest['valor_empresa'] = $liq['valor_empresa'];
             }
         }
         unset($prest);
@@ -876,6 +878,7 @@ class ProfessionalsController
             }
 
             $prest['_periodo_liquidacion'] = $periodo;
+            $liq = $this->liquidacionModel->getByPrestacionPeriodo(intval($idPrestacion), $periodo);
             $items[] = [
                 'id_prestacion_paciente' => intval($idPrestacion),
                 'periodo' => $periodo,
@@ -888,8 +891,8 @@ class ProfessionalsController
                 'tipo_prestacion_nombre' => $prest['tipo_prestacion_nombre'],
                 'sesiones_esperadas' => $this->calcularSesionesEsperadas($prest),
                 'sesiones_realizadas' => floatval($data['sesiones_realizadas']),
-                'valor_profesional' => floatval($prest['valor_profesional']),
-                'valor_empresa' => floatval($prest['valor_empresa']),
+                'valor_profesional' => floatval($liq ? $liq['valor_profesional'] : $prest['valor_profesional']),
+                'valor_empresa' => floatval($liq ? $liq['valor_empresa'] : $prest['valor_empresa']),
                 'observaciones' => trim($data['observaciones'] ?? '')
             ];
         }
@@ -1090,7 +1093,12 @@ class ProfessionalsController
         $valor = floatval($valorRaw);
         $model = new PrestacionPaciente();
 
-        if ($model->updateValor($id, $campo, $valor)) {
+        $ok = $model->updateValor($id, $campo, $valor);
+        if ($ok && !empty($_POST['periodo'])) {
+            $ok = $this->liquidacionModel->updateValor($id, $_POST['periodo'], $campo, $valor);
+        }
+
+        if ($ok) {
             echo json_encode(['ok' => true, 'valor' => $valor]);
         } else {
             echo json_encode(['ok' => false, 'error' => 'No se pudo actualizar el valor.']);

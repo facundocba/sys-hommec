@@ -442,6 +442,7 @@ function guardarValor(input) {
     fd.append('id_prestacion_paciente', input.dataset.id);
     fd.append('campo', input.dataset.campo);
     fd.append('valor', valor);
+    fd.append('periodo', '<?= htmlspecialchars($periodo) ?>');
 
     fetch(URL_UPDATE_VALOR, {
         method: 'POST',
