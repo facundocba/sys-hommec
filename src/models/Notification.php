@@ -40,8 +40,7 @@ class Notification
 
         // Límite
         if (!empty($filters['limit'])) {
-            $query .= " LIMIT ?";
-            $params[] = (int)$filters['limit'];
+            $query .= " LIMIT " . (int)$filters['limit'];
         }
 
         $stmt = $this->db->prepare($query);

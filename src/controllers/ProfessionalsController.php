@@ -982,7 +982,7 @@ class ProfessionalsController
                     OR (pp.estado = 'finalizado' AND pp.fecha_fin >= ?)
                   )
                   AND pp.fecha_inicio <= ?
-                  AND (pp.fecha_fin IS NULL OR pp.fecha_fin >= ?)
+                  AND (pp.fecha_fin IS NULL OR pp.fecha_fin >= ? OR (pp.fecha_fin = pac.fecha_finalizacion AND pac.estado <> 'finalizado'))
                   AND (pac.estado <> 'finalizado' OR pac.fecha_finalizacion >= ?)";
 
         $params = [$primerDia, $ultimoDia, $primerDia, $primerDia];

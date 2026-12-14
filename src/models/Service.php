@@ -47,12 +47,10 @@ class Service
 
         // Paginación
         if ($limit !== null) {
-            $query .= " LIMIT ?";
-            $params[] = (int)$limit;
+            $query .= " LIMIT " . (int)$limit;
 
             if ($offset !== null) {
-                $query .= " OFFSET ?";
-                $params[] = (int)$offset;
+                $query .= " OFFSET " . (int)$offset;
             }
         }
 
